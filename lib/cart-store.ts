@@ -35,80 +35,46 @@ export const useCartStore = create<CartStore>()(
       items: [],
 
       addItem: (item) => {
-        try {
-          const items = get().items
-          const existingItemIndex = items.findIndex(
-            (i) => i.id === item.id && JSON.stringify(i.customizations) === JSON.stringify(item.customizations),
-          )
+        const items = get().items
+        const existingItemIndex = items.findIndex(
+          (i) => i.id === item.id && JSON.stringify(i.customizations) === JSON.stringify(item.customizations),
+        )
 
-          if (existingItemIndex > -1) {
-            const updatedItems = [...items]
-            updatedItems[existingItemIndex].quantity += item.quantity
-            set({ items: updatedItems })
-          } else {
-            set({ items: [...items, item] })
-          }
-        } catch (error) {
-          console.error("Error adding item to cart:", error)
+        if (existingItemIndex > -1) {
+          const updatedItems = [...items]
+          updatedItems[existingItemIndex].quantity += item.quantity
+          set({ items: updatedItems })
+        } else {
+          set({ items: [...items, item] })
         }
       },
 
       removeItem: (id) => {
-        try {
-          set({ items: get().items.filter((item) => item.id !== id) })
-        } catch (error) {
-          console.error("Error removing item from cart:", error)
-        }
+        set({ items: get().items.filter((item) => item.id !== id) })
       },
 
       updateQuantity: (id, quantity) => {
-        try {
-          if (quantity <= 0) {
-            get().removeItem(id)
-            return
-          }
-
-          const items = get().items.map((item) => (item.id === id ? { ...item, quantity } : item))
-          set({ items })
-        } catch (error) {
-          console.error("Error updating quantity:", error)
+        if (quantity <= 0) {
+          get().removeItem(id)
+          return
         }
+
+        const items = get().items.map((item) => (item.id === id ? { ...item, quantity } : item))
+        set({ items })
       },
 
-      clearCart: () => {
-        try {
-          set({ items: [] })
-        } catch (error) {
-          console.error("Error clearing cart:", error)
-        }
-      },
+      clearCart: () => set({ items: [] }),
 
       getTotalItems: () => {
-        try {
-          return get().items.reduce((total, item) => total + item.quantity, 0)
-        } catch (error) {
-          console.error("Error getting total items:", error)
-          return 0
-        }
+        return get().items.reduce((total, item) => total + item.quantity, 0)
       },
 
       getTotalPrice: () => {
-        try {
-          return get().items.reduce((total, item) => total + item.price * item.quantity, 0)
-        } catch (error) {
-          console.error("Error getting total price:", error)
-          return 0
-        }
+        return get().items.reduce((total, item) => total + item.price * item.quantity, 0)
       },
     }),
     {
       name: "smartmeal-cart",
-      // Add error handling for storage
-      onRehydrateStorage: () => (state, error) => {
-        if (error) {
-          console.error("Error rehydrating cart store:", error)
-        }
-      },
     },
   ),
 )

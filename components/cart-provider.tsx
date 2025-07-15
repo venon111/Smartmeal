@@ -1,8 +1,18 @@
 "use client"
 
 import type React from "react"
-import { ClientOnly } from "./client-only"
+import { useEffect, useState } from "react"
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  return <ClientOnly fallback={<div className="min-h-screen bg-gray-50">{children}</div>}>{children}</ClientOnly>
+  const [isHydrated, setIsHydrated] = useState(false)
+
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
+
+  if (!isHydrated) {
+    return <>{children}</>
+  }
+
+  return <>{children}</>
 }

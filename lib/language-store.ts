@@ -19,48 +19,24 @@ export const useLanguageStore = create<LanguageStore>()(
       language: "en",
       highContrast: false,
 
-      setLanguage: (language) => {
-        try {
-          set({ language })
-        } catch (error) {
-          console.error("Error setting language:", error)
-        }
-      },
+      setLanguage: (language) => set({ language }),
 
       toggleLanguage: () => {
-        try {
-          const currentLang = get().language
-          set({ language: currentLang === "en" ? "pt" : "en" })
-        } catch (error) {
-          console.error("Error toggling language:", error)
-        }
+        const currentLang = get().language
+        set({ language: currentLang === "en" ? "pt" : "en" })
       },
 
       toggleContrast: () => {
-        try {
-          set({ highContrast: !get().highContrast })
-        } catch (error) {
-          console.error("Error toggling contrast:", error)
-        }
+        set({ highContrast: !get().highContrast })
       },
 
       t: (key) => {
-        try {
-          const { language } = get()
-          return translations[language][key] || translations.en[key] || key
-        } catch (error) {
-          console.error("Error translating key:", key, error)
-          return key
-        }
+        const { language } = get()
+        return translations[language][key] || translations.en[key] || key
       },
     }),
     {
       name: "smartmeal-language",
-      onRehydrateStorage: () => (state, error) => {
-        if (error) {
-          console.error("Error rehydrating language store:", error)
-        }
-      },
     },
   ),
 )
